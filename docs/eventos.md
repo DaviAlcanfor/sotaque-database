@@ -16,11 +16,16 @@ Colunas comuns: `user_id`, `occurred_at`, `channel` (`whatsapp`, `telegram`, `ap
 
 ## Regras
 
-- **`user_id` é pseudônimo.** Nunca telefone, chatId completo, e-mail ou texto da conversa. O gateway manda o mesmo id que já usa com o agents.
+- **`user_id` é pseudônimo.** Nunca telefone, chatId completo, e-mail ou texto da conversa. Os serviços mandam o id do canal (o mesmo que o gateway usa com o agents) e o core-api grava só um HMAC dele (`analytics/events.py:pseudonym` no core-api). Para `forget_user`, calcule o pseudônimo pelo core-api.
 - **`properties` não leva conteúdo.** Tamanho da mensagem sim, a mensagem não. Áudio nunca.
 - **Evento novo** entra na lista do `check` em `sql/01_schema.sql`, nesta tabela e, se for prática do aluno, no trigger `analytics.on_event`.
 - **Exclusão:** `call analytics.forget_user('<id>')` apaga tudo do aluno. Os eventos com mais de 18 meses saem com `call analytics.purge_events()`; os agregados diários ficam.
 
-## Ainda não emitido
+## Quem já emite
 
-Hoje nenhum serviço grava eventos: o BI roda com o seed fictício (`seeds/fake_events.sql`). O próximo passo é o core-api receber eventos num endpoint interno (`POST /internal/events`, autenticado entre serviços) e os gateways e o agents chamarem esse endpoint. Assim o agents continua sem acesso ao banco do core-api.
+- **core-api (canal `app`):** `signed_up`, `onboarding_done` (primeira matrícula no idioma), `level_up`, `message_sent` (texto ou áudio, com o tamanho), `correction_shown` (categoria) e `card_reviewed`. Grava direto, num savepoint: se a tabela faltar, o aluno não percebe e o erro vai para o log.
+- **Outros serviços:** `POST /api/v1/internal/events` no core-api, com `X-Internal-Key` e até 500 eventos por chamada. O agents e os gateways ainda não chamam; até lá, WhatsApp e Telegram não aparecem no BI.
+
+## Deploy
+
+O core-api não cria o schema: aplique `sql/01` a `05` uma vez no Postgres do core-api (Railway), na ordem, e de novo a cada mudança aqui (os arquivos são idempotentes). Sem o schema, o core-api segue funcionando e só perde os eventos.
