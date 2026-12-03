@@ -24,7 +24,8 @@ Colunas comuns: `user_id`, `occurred_at`, `channel` (`whatsapp`, `telegram`, `ap
 ## Quem já emite
 
 - **core-api (canal `app`):** `signed_up`, `onboarding_done` (primeira matrícula no idioma), `level_up`, `message_sent` (texto ou áudio, com o tamanho), `correction_shown` (categoria) e `card_reviewed`. Grava direto, num savepoint: se a tabela faltar, o aluno não percebe e o erro vai para o log.
-- **Outros serviços:** `POST /api/v1/internal/events` no core-api, com `X-Internal-Key` e até 500 eventos por chamada. O agents e os gateways ainda não chamam; até lá, WhatsApp e Telegram não aparecem no BI.
+- **agents (canais `whatsapp` e `telegram`):** `onboarding_done`, `message_sent`, `correction_shown`, `card_reviewed`, `mission_completed` e `level_up`, por `POST /api/v1/internal/events` no core-api (`X-Internal-Key`, até 500 por chamada), depois de responder ao aluno. Precisa de `CORE_API_URL` no agents.
+- **Ainda falta:** `signed_up` dos canais de chat. O gateway, que vê o primeiro contato, é quem deveria mandar; os gateways ainda não chamam a rota.
 
 ## Deploy
 
