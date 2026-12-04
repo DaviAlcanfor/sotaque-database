@@ -4,7 +4,7 @@ Cada linha de `analytics.events` é uma coisa que aconteceu com um aluno. Os ser
 
 | Evento | Quem emite | Quando | `properties` |
 |---|---|---|---|
-| `signed_up` | gateway | primeira mensagem de um número novo | — |
+| `signed_up` | agents (chat), core-api (app) | primeiro idioma escolhido por um número novo; cadastro no app | — |
 | `onboarding_done` | agents | aluno escolheu idioma e nível | — |
 | `message_sent` | gateway | aluno mandou mensagem | `kind`: `text` ou `audio`; `chars` ou `seconds` |
 | `correction_shown` | agents | tutor corrigiu um erro | `category`: tipo do erro, ex. `tempo verbal` |
@@ -24,8 +24,8 @@ Colunas comuns: `user_id`, `occurred_at`, `channel` (`whatsapp`, `telegram`, `ap
 ## Quem já emite
 
 - **core-api (canal `app`):** `signed_up`, `onboarding_done` (primeira matrícula no idioma), `level_up`, `message_sent` (texto ou áudio, com o tamanho), `correction_shown` (categoria) e `card_reviewed`. Grava direto, num savepoint: se a tabela faltar, o aluno não percebe e o erro vai para o log.
-- **agents (canais `whatsapp` e `telegram`):** `onboarding_done`, `message_sent`, `correction_shown`, `card_reviewed`, `mission_completed` e `level_up`, por `POST /api/v1/internal/events` no core-api (`X-Internal-Key`, até 500 por chamada), depois de responder ao aluno. Precisa de `CORE_API_URL` no agents.
-- **Ainda falta:** `signed_up` dos canais de chat. O gateway, que vê o primeiro contato, é quem deveria mandar; os gateways ainda não chamam a rota.
+- **agents (canais `whatsapp` e `telegram`):** `signed_up` (primeiro idioma escolhido), `onboarding_done`, `message_sent`, `correction_shown`, `card_reviewed`, `mission_completed` e `level_up`, por `POST /api/v1/internal/events` no core-api (`X-Internal-Key`, até 500 por chamada), depois de responder ao aluno. Precisa de `CORE_API_URL` no agents.
+- **Gateways:** não emitem. Não guardam estado, então não sabem se o número é novo; quem sabe é o agents.
 
 ## Deploy
 
