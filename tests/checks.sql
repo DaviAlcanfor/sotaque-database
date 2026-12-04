@@ -30,9 +30,11 @@ begin
         ('t-daily', '2020-03-01 12:00-03', 'message_sent',  'telegram', 'zh', '{"kind": "audio", "seconds": 5}'),
         ('t-daily', '2020-03-01 12:01-03', 'message_sent',  'telegram', 'zh', '{"kind": "text", "chars": 10}'),
         ('t-daily', '2020-03-01 12:02-03', 'card_reviewed', 'telegram', 'zh', '{"correct": true}'),
-        ('t-daily', '2020-03-01 12:03-03', 'card_reviewed', 'telegram', 'zh', '{"correct": false}');
+        ('t-daily', '2020-03-01 12:03-03', 'card_reviewed', 'telegram', 'zh', '{"correct": false}'),
+        ('t-daily', '2020-03-01 12:04-03', 'live_call',     'app',      'zh', '{"seconds": 95, "turns": 4}');
     select * into d from analytics.user_daily where user_id = 't-daily' and day = '2020-03-01';
     assert d.messages = 2 and d.audio_messages = 1, 'mensagens do dia erradas';
+    assert d.live_calls = 1, 'chamada ao vivo do dia errada';
     assert d.cards_reviewed = 2 and d.cards_correct = 1, 'cartões do dia errados';
 end $$;
 

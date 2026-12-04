@@ -8,14 +8,18 @@ create table if not exists analytics.events (
     event_id    bigint generated always as identity primary key,
     user_id     text        not null,
     occurred_at timestamptz not null,
-    event_type  text        not null check (event_type in (
-                    'signed_up', 'onboarding_done', 'message_sent', 'correction_shown',
-                    'card_reviewed', 'mission_completed', 'level_up')),
+    event_type  text        not null,  -- catálogo no check events_event_type_check, logo abaixo
     channel     text        not null check (channel in ('whatsapp', 'telegram', 'app', 'web')),
     language    char(2),
     level       char(2)     check (level in ('A1', 'A2', 'B1', 'B2')),
     properties  jsonb       not null default '{}'
 );
+
+-- Fora do create table para valer também em banco que já existe (o arquivo roda de novo a cada mudança).
+alter table analytics.events drop constraint if exists events_event_type_check;
+alter table analytics.events add constraint events_event_type_check check (event_type in (
+    'signed_up', 'onboarding_done', 'message_sent', 'correction_shown',
+    'card_reviewed', 'mission_completed', 'level_up', 'live_call'));
 
 -- BRIN: os eventos chegam em ordem de tempo, então um índice minúsculo resolve filtros por período.
 create index if not exists events_occurred_brin on analytics.events using brin (occurred_at);
@@ -46,5 +50,7 @@ create table if not exists analytics.user_daily (
     missions       int     not null default 0,
     primary key (user_id, day, language)
 );
+
+alter table analytics.user_daily add column if not exists live_calls int not null default 0;
 
 create index if not exists user_daily_day on analytics.user_daily (day);

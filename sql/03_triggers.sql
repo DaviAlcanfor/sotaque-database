@@ -17,9 +17,9 @@ begin
         set signed_up_at = coalesce(u.signed_up_at, excluded.signed_up_at);
 
     if new.language is not null
-       and new.event_type in ('message_sent', 'correction_shown', 'card_reviewed', 'mission_completed') then
+       and new.event_type in ('message_sent', 'correction_shown', 'card_reviewed', 'mission_completed', 'live_call') then
         insert into analytics.user_daily as d
-            (user_id, day, language, messages, audio_messages, corrections, cards_reviewed, cards_correct, missions)
+            (user_id, day, language, messages, audio_messages, corrections, cards_reviewed, cards_correct, missions, live_calls)
         values (
             new.user_id, v_day, new.language,
             case when new.event_type = 'message_sent' then 1 else 0 end,
@@ -27,18 +27,20 @@ begin
             case when new.event_type = 'correction_shown' then 1 else 0 end,
             case when new.event_type = 'card_reviewed' then 1 else 0 end,
             case when new.event_type = 'card_reviewed' and (new.properties ->> 'correct')::boolean then 1 else 0 end,
-            case when new.event_type = 'mission_completed' then 1 else 0 end)
+            case when new.event_type = 'mission_completed' then 1 else 0 end,
+            case when new.event_type = 'live_call' then 1 else 0 end)
         on conflict (user_id, day, language) do update set
             messages       = d.messages       + excluded.messages,
             audio_messages = d.audio_messages + excluded.audio_messages,
             corrections    = d.corrections    + excluded.corrections,
             cards_reviewed = d.cards_reviewed + excluded.cards_reviewed,
             cards_correct  = d.cards_correct  + excluded.cards_correct,
-            missions       = d.missions       + excluded.missions;
+            missions       = d.missions       + excluded.missions,
+            live_calls     = d.live_calls     + excluded.live_calls;
     end if;
 
     -- Streak: só conta prática do próprio aluno (a correção vem do tutor).
-    if new.event_type in ('message_sent', 'card_reviewed', 'mission_completed') then
+    if new.event_type in ('message_sent', 'card_reviewed', 'mission_completed', 'live_call') then
         select case
                    when last_active_day = v_day     then current_streak
                    when last_active_day = v_day - 1 then current_streak + 1

@@ -11,6 +11,7 @@ Cada linha de `analytics.events` é uma coisa que aconteceu com um aluno. Os ser
 | `card_reviewed` | agents | aluno respondeu um cartão | `correct`: `true` ou `false` |
 | `mission_completed` | agents | aluno respondeu a missão do dia | — |
 | `level_up` | agents | nível subiu | `from`, `to` |
+| `live_call` | core-api (app) | aluno desligou uma chamada ao vivo | `seconds`, `turns` (falas do aluno) |
 
 Colunas comuns: `user_id`, `occurred_at`, `channel` (`whatsapp`, `telegram`, `app`, `web`), `language` e `level` (quando fazem sentido).
 
@@ -23,7 +24,7 @@ Colunas comuns: `user_id`, `occurred_at`, `channel` (`whatsapp`, `telegram`, `ap
 
 ## Quem já emite
 
-- **core-api (canal `app`):** `signed_up`, `onboarding_done` (primeira matrícula no idioma), `level_up`, `message_sent` (texto ou áudio, com o tamanho), `correction_shown` (categoria) e `card_reviewed`. Grava direto, num savepoint: se a tabela faltar, o aluno não percebe e o erro vai para o log.
+- **core-api (canal `app`):** `signed_up`, `onboarding_done` (primeira matrícula no idioma), `level_up`, `message_sent` (texto ou áudio, com o tamanho), `correction_shown` (categoria), `card_reviewed` e `live_call`. Grava direto, num savepoint: se a tabela faltar, o aluno não percebe e o erro vai para o log.
 - **agents (canais `whatsapp` e `telegram`):** `signed_up` (primeiro idioma escolhido), `onboarding_done`, `message_sent`, `correction_shown`, `card_reviewed`, `mission_completed` e `level_up`, por `POST /api/v1/internal/events` no core-api (`X-Internal-Key`, até 500 por chamada), depois de responder ao aluno. Precisa de `CORE_API_URL` no agents.
 - **Gateways:** não emitem. Não guardam estado, então não sabem se o número é novo; quem sabe é o agents.
 
